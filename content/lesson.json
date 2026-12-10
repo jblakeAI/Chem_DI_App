@@ -1,0 +1,134 @@
+{
+  "title": "The Mole",
+  "objectives": [
+    "Define the mole and molar mass",
+    "State Avogadro's number and use it to count particles"
+  ],
+  "sections": [
+    {
+      "id": "why-count-by-mass",
+      "title": "Counting by weighing",
+      "body_md": "Sometimes it is difficult or impractical to determine the quantity of a substance by counting. Take the bulk section of a grocery store. You may dispense beans and weigh the amount you want into a container. Bulk items are priced per kg or per pound, not per bean, so a customer never has to count the beans. Inversely, the number of beans dispensed can be determined once the mass of one bean is known.\n\nChemists use the same strategy to quantify atoms or molecules. For example, 1 g of water (1 mL) contains approximately 3.34 × 10²² water molecules. Weighing a small amount of water is easy. Counting 3.34 × 10²² molecules, even in a small sample, would be inefficient and tedious. This is where the **mole** comes in. A mole is a unit of measure like a pair (2), a decade (10 years) or a dozen (12). It gives chemists a convenient way to count by using mass."
+    },
+    {
+      "id": "mole-and-avogadro",
+      "title": "The mole and Avogadro's number",
+      "body_md": "**Definition:** A mole (mol) is the quantity of a substance that contains as many elementary units (atoms, molecules or formula units) as there are atoms in exactly 12 g of carbon-12.\n\nThe number of atoms in 12 g of carbon-12 is 6.022 × 10²³. This is known as **Avogadro's number** (N_A).\n\n**KEY: One mole always has the same number of objects, 6.022 × 10²³.**",
+      "resource": {
+        "label": "Video: How big is a mole? (TED-Ed)",
+        "url": "https://ed.ted.com/lessons/daniel-dulek-how-big-is-a-mole-not-the-animal-the-other-one"
+      }
+    },
+    {
+      "id": "molar-mass",
+      "title": "Molar mass",
+      "body_md": "**Definition:** The molar mass is the mass in grams of 1 mole of a substance. It has units of **g/mol**.\n\n**KEY CONCEPT:** The molar mass (g/mol) of an element or compound is numerically equivalent to its atomic or formula weight in atomic mass units (amu).\n\nFor an element, the molar mass is the mass of 1 mole of atoms of that element. Example: magnesium (Mg) has an atomic mass of 24.31 amu and a molar mass of 24.31 g/mol.\n\nFor a compound, the molar mass is numerically the same as the formula weight. Recall that the formula weight is calculated by adding the atomic weights of the individual elements. Example: the formula weight of ethanol (C₂H₅OH) is 46.07 amu, so its molar mass is 46.07 g/mol.",
+      "table": {
+        "columns": [
+          "Element",
+          "Atomic Mass (amu)",
+          "Molar Mass (g/mol)",
+          "Atoms/Mole"
+        ],
+        "rows": [
+          [
+            "Carbon (C)",
+            "12.01",
+            "12.01",
+            "6.022 × 10²³"
+          ],
+          [
+            "Magnesium (Mg)",
+            "24.31",
+            "24.31",
+            "6.022 × 10²³"
+          ],
+          [
+            "Calcium (Ca)",
+            "40.08",
+            "40.08",
+            "6.022 × 10²³"
+          ]
+        ]
+      }
+    }
+  ],
+  "worked_examples": [
+    {
+      "id": "we-1",
+      "title": "Calculating the molar mass of a compound",
+      "skills": [
+        "molar_mass"
+      ],
+      "image": "assets/worked_example_1.png",
+      "text_ref": "content/worked_examples.md#example-1",
+      "status": "ready"
+    },
+    {
+      "id": "we-2",
+      "title": "Converting the mass of an element to moles",
+      "skills": [
+        "mass_to_mole"
+      ],
+      "image": "assets/worked_example_2.png",
+      "text_ref": "content/worked_examples.md#example-2",
+      "status": "ready"
+    },
+    {
+      "id": "we-3",
+      "title": "Converting moles of an element to mass",
+      "skills": [
+        "mole_to_mass"
+      ],
+      "image": "assets/worked_example_3.png",
+      "text_ref": "content/worked_examples.md#example-3",
+      "status": "ready"
+    },
+    {
+      "id": "we-4",
+      "title": "Calculating the number of atoms from the mass of an element",
+      "skills": [
+        "mass_to_mole",
+        "mole_to_particles"
+      ],
+      "image": "assets/worked_example_4.png",
+      "text_ref": "content/worked_examples.md#example-4",
+      "status": "ready"
+    },
+    {
+      "id": "we-5",
+      "title": "Converting the mass of a compound to moles",
+      "skills": [
+        "molar_mass",
+        "mass_to_mole"
+      ],
+      "image": "assets/worked_example_5.png",
+      "text_ref": "content/worked_examples.md#example-5",
+      "status": "ready"
+    },
+    {
+      "id": "we-6",
+      "title": "Converting moles of a compound to mass",
+      "skills": [
+        "molar_mass",
+        "mole_to_mass"
+      ],
+      "image": "assets/worked_example_6.png",
+      "text_ref": "content/worked_examples.md#example-6",
+      "status": "ready"
+    },
+    {
+      "id": "we-7",
+      "title": "Calculating the number of atoms from the mass of a compound",
+      "skills": [
+        "molar_mass",
+        "mass_to_mole",
+        "formula_ratio",
+        "mole_to_particles"
+      ],
+      "image": "assets/worked_example_7.png",
+      "text_ref": "content/worked_examples.md#example-7",
+      "status": "ready"
+    }
+  ]
+}

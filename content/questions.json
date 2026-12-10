@@ -1,0 +1,1084 @@
+{
+ "_schema_note": "tier: fill_in|easy|medium|hard|module_eval. type: numeric|fill_in_steps|short_text. source: J=original, A2=Rice University Chemistry: Atoms First 2e (cite), A2J=modified; null = not yet tagged. tolerance_pct=0 means exact match. _author_check = open item for the author.",
+ "questions": [
+  {
+   "id": "fill-01",
+   "tier": "fill_in",
+   "type": "fill_in_steps",
+   "skills": [
+    "molar_mass"
+   ],
+   "source": null,
+   "prompt": "What is the molar mass of copper(II) nitrate, Cu(NO3)2?",
+   "given_constants": {
+    "Cu": "63.55 g/mol",
+    "N": "14.01 g/mol",
+    "O": "16.00 g/mol"
+   },
+   "steps": [
+    {
+     "template": "Molar mass of Cu(NO3)2 = (1 × molar mass of Cu) + 2 × (1 × molar mass of N) + 2 × ({b1} × molar mass of O)"
+    },
+    {
+     "template": "= (1 × 63.55 g/mol) + (2 × 14.01 g/mol) + ({b2} × 16.00 g/mol)"
+    },
+    {
+     "template": "= {b3} g/mol"
+    }
+   ],
+   "blanks": {
+    "b1": {
+     "answer": 3
+    },
+    "b2": {
+     "answer": 6
+    },
+    "b3": {
+     "answer": 187.57,
+     "unit": "g/mol"
+    }
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "molar_mass",
+    "formula": "Cu(NO3)2"
+   }
+  },
+  {
+   "id": "fill-02",
+   "tier": "fill_in",
+   "type": "fill_in_steps",
+   "skills": [
+    "mass_to_mole"
+   ],
+   "source": null,
+   "prompt": "What is the number of moles in 45.0 g of gallium (Ga)?",
+   "given_constants": {
+    "Ga": "69.72 g/mol"
+   },
+   "steps": [
+    {
+     "title": "Step 2",
+     "template": "45.0 g × (1 mol / {b1} g) = {b2} mol"
+    }
+   ],
+   "blanks": {
+    "b1": {
+     "answer": 69.72
+    },
+    "b2": {
+     "answer": 0.645,
+     "unit": "mol"
+    }
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "Ga",
+    "given": {
+     "value": 45.0,
+     "unit": "g"
+    }
+   }
+  },
+  {
+   "id": "fill-03",
+   "tier": "fill_in",
+   "type": "fill_in_steps",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole"
+   ],
+   "source": null,
+   "prompt": "Determine the number of moles in 0.1488 g of phosphoric acid, H3PO4.",
+   "given_constants": {
+    "H": "1.008 g/mol",
+    "O": "16.00 g/mol"
+   },
+   "steps": [
+    {
+     "title": "Step 1: molar mass of H3PO4",
+     "template": "Molar mass of P = {b1} g/mol"
+    },
+    {
+     "template": "Molar mass of H3PO4 = (3 × molar mass of H) + (1 × molar mass of P) + (4 × molar mass of O)"
+    },
+    {
+     "template": "= (3 × 1.008 g/mol) + (1 × {b2} g/mol) + (4 × 16.00 g/mol) = {b3} g/mol"
+    },
+    {
+     "title": "Step 2: grams to moles",
+     "template": "0.1488 g H3PO4 × (1 mol H3PO4 / {b4} g) = {b5} mol"
+    }
+   ],
+   "blanks": {
+    "b1": {
+     "answer": 30.97,
+     "unit": "g/mol"
+    },
+    "b2": {
+     "answer": 30.97
+    },
+    "b3": {
+     "answer": 97.99,
+     "unit": "g/mol"
+    },
+    "b4": {
+     "answer": 97.99
+    },
+    "b5": {
+     "answer": 0.001519,
+     "unit": "mol"
+    }
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "H3PO4",
+    "given": {
+     "value": 0.1488,
+     "unit": "g"
+    }
+   }
+  },
+  {
+   "id": "fill-04",
+   "tier": "fill_in",
+   "type": "fill_in_steps",
+   "skills": [
+    "molar_mass",
+    "mole_to_mass"
+   ],
+   "source": null,
+   "prompt": "What is the mass of 0.0146 mol KOH?",
+   "given_constants": {
+    "O": "16.00 g/mol",
+    "H": "1.008 g/mol"
+   },
+   "steps": [
+    {
+     "title": "Step 1: molar mass of KOH",
+     "template": "Molar mass of K = {b1} g/mol"
+    },
+    {
+     "template": "Molar mass of KOH = molar mass of K + molar mass of O + molar mass of H = {b2} g/mol + 16.00 g/mol + 1.008 g/mol = {b3} g/mol"
+    },
+    {
+     "title": "Step 2: moles to grams",
+     "template": "0.0146 mol KOH × ({b4} g / 1 mol) = {b5} g"
+    }
+   ],
+   "blanks": {
+    "b1": {
+     "answer": 39.1,
+     "unit": "g/mol"
+    },
+    "b2": {
+     "answer": 39.1
+    },
+    "b3": {
+     "answer": 56.11,
+     "unit": "g/mol"
+    },
+    "b4": {
+     "answer": 56.11
+    },
+    "b5": {
+     "answer": 0.819,
+     "unit": "g"
+    }
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_mass",
+    "formula": "KOH",
+    "given": {
+     "value": 0.0146,
+     "unit": "mol"
+    },
+    "target_unit": "g"
+   },
+   "_author_check": "Script key lists 4 answers for 5 blanks. I used 56.11 for both b3 and b4. Confirm."
+  },
+  {
+   "id": "fill-05",
+   "tier": "fill_in",
+   "type": "fill_in_steps",
+   "skills": [
+    "mass_to_mole",
+    "mole_to_particles",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "How many atoms are there in 1.25 kg of cesium (Cs)? (Avogadro's number = 6.022 × 10^23)",
+   "given_constants": {},
+   "steps": [
+    {
+     "title": "Step 1: moles of cesium",
+     "template": "Molar mass of Cs = {b1} g/mol"
+    },
+    {
+     "template": "(1 mol Cs / {b2} g) × (1000 g / 1 kg) × 1.25 kg = {b3} mol Cs"
+    },
+    {
+     "title": "Step 2: atoms of cesium",
+     "template": "{b4} mol Cs × (6.022 × 10^23 atoms Cs / 1 mol) = {b5} atoms Cs"
+    }
+   ],
+   "blanks": {
+    "b1": {
+     "answer": 132.9,
+     "unit": "g/mol"
+    },
+    "b2": {
+     "answer": 132.9
+    },
+    "b3": {
+     "answer": 9.41,
+     "unit": "mol"
+    },
+    "b4": {
+     "answer": 9.41
+    },
+    "b5": {
+     "answer": 5.66e+24,
+     "unit": "atoms"
+    }
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_particles",
+    "formula": "Cs",
+    "given": {
+     "value": 1.25,
+     "unit": "kg"
+    },
+    "particle": "atoms_of_element",
+    "element": "Cs"
+   },
+   "_author_check": "Script key lists 4 answers for 5 blanks (9.41 fills b3 and b4). Using rounded 9.41 gives 5.67e24; tolerance covers it."
+  },
+  {
+   "id": "fill-06",
+   "tier": "fill_in",
+   "type": "fill_in_steps",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "mole_to_particles"
+   ],
+   "source": null,
+   "prompt": "How many molecules are in 12.3 g of water (H2O)? (Avogadro's number = 6.022 × 10^23)",
+   "given_constants": {
+    "H": "1.008 g/mol",
+    "O": "16.00 g/mol"
+   },
+   "steps": [
+    {
+     "title": "Step 1: molar mass of H2O",
+     "template": "Molar mass of H2O = (2 × molar mass of H) + molar mass of O = {b1} g/mol + 16.00 g/mol = {b2} g/mol"
+    },
+    {
+     "title": "Step 2: moles of water",
+     "template": "(1 mol H2O / {b3} g) × 12.3 g = {b4} mol H2O"
+    },
+    {
+     "title": "Step 3: molecules of water",
+     "template": "{b5} mol H2O × (6.022 × 10^23 molecules H2O / 1 mol H2O) = {b6} molecules H2O"
+    }
+   ],
+   "blanks": {
+    "b1": {
+     "answer": 2.016,
+     "unit": "g/mol"
+    },
+    "b2": {
+     "answer": 18.02,
+     "unit": "g/mol"
+    },
+    "b3": {
+     "answer": 18.02
+    },
+    "b4": {
+     "answer": 0.6827,
+     "unit": "mol"
+    },
+    "b5": {
+     "answer": 0.6827
+    },
+    "b6": {
+     "answer": 4.11e+23,
+     "unit": "molecules"
+    }
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_particles",
+    "formula": "H2O",
+    "given": {
+     "value": 12.3,
+     "unit": "g"
+    },
+    "particle": "formula_units"
+   },
+   "_author_check": "Script key lists 4 answers for 6 blanks (18.02 and 0.6827 each fill two). Script labels the last unit 'atoms H2O'; I used 'molecules'."
+  },
+  {
+   "id": "easy-01",
+   "tier": "easy",
+   "type": "numeric",
+   "skills": [
+    "molar_mass"
+   ],
+   "source": null,
+   "prompt": "Calculate the molar mass of the mineral azurite, Cu3(CO3)2(OH)2.",
+   "answer": {
+    "value": 344.69,
+    "unit": "g/mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "molar_mass",
+    "formula": "Cu3(CO3)2(OH)2"
+   }
+  },
+  {
+   "id": "easy-02",
+   "tier": "easy",
+   "type": "numeric",
+   "skills": [
+    "molar_mass"
+   ],
+   "source": null,
+   "prompt": "What is the molar mass of C12H22O11 (sucrose)?",
+   "answer": {
+    "value": 342.3,
+    "unit": "g/mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "molar_mass",
+    "formula": "C12H22O11"
+   }
+  },
+  {
+   "id": "easy-03",
+   "tier": "easy",
+   "type": "numeric",
+   "skills": [
+    "formula_ratio"
+   ],
+   "source": null,
+   "prompt": "How many moles of oxygen (O) are in 1 mole of H2O2?",
+   "answer": {
+    "value": 2,
+    "unit": "mol O"
+   },
+   "tolerance_pct": 0,
+   "calc": {
+    "kind": "formula_count",
+    "formula": "H2O2",
+    "element": "O"
+   }
+  },
+  {
+   "id": "easy-04",
+   "tier": "easy",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole"
+   ],
+   "source": null,
+   "prompt": "Calculate the number of moles in 15.3 g of CaCO3.",
+   "answer": {
+    "value": 0.153,
+    "unit": "mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "CaCO3",
+    "given": {
+     "value": 15.3,
+     "unit": "g"
+    }
+   }
+  },
+  {
+   "id": "easy-05",
+   "tier": "easy",
+   "type": "numeric",
+   "skills": [
+    "mole_to_mass"
+   ],
+   "source": null,
+   "prompt": "What is the mass in grams (g) of 4.527 mol of strontium (Sr)?",
+   "answer": {
+    "value": 396.66,
+    "unit": "g"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_mass",
+    "formula": "Sr",
+    "given": {
+     "value": 4.527,
+     "unit": "mol"
+    },
+    "target_unit": "g"
+   }
+  },
+  {
+   "id": "easy-06",
+   "tier": "easy",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mole_to_mass"
+   ],
+   "source": null,
+   "prompt": "Determine the mass in grams (g) of 0.200 mol of CO2.",
+   "answer": {
+    "value": 8.8,
+    "unit": "g"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_mass",
+    "formula": "CO2",
+    "given": {
+     "value": 0.2,
+     "unit": "mol"
+    },
+    "target_unit": "g"
+   }
+  },
+  {
+   "id": "easy-07",
+   "tier": "easy",
+   "type": "numeric",
+   "skills": [
+    "mole_to_particles",
+    "formula_ratio"
+   ],
+   "source": null,
+   "prompt": "How many atoms of H are there in 1 mol of H2?",
+   "answer": {
+    "value": 1.2e+24,
+    "unit": "atoms H"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_particles",
+    "formula": "H2",
+    "given": {
+     "value": 1,
+     "unit": "mol"
+    },
+    "particle": "atoms_of_element",
+    "element": "H"
+   }
+  },
+  {
+   "id": "easy-08",
+   "tier": "easy",
+   "type": "numeric",
+   "skills": [
+    "mass_to_mole",
+    "mole_to_particles"
+   ],
+   "source": null,
+   "prompt": "What is the number of atoms in 5.89 g of Si?",
+   "answer": {
+    "value": 1.26e+23,
+    "unit": "atoms Si"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_particles",
+    "formula": "Si",
+    "given": {
+     "value": 5.89,
+     "unit": "g"
+    },
+    "particle": "atoms_of_element",
+    "element": "Si"
+   }
+  },
+  {
+   "id": "medium-01",
+   "tier": "medium",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "What is the number of moles in 0.3450 mg of caffeine, C8H10N4O2?",
+   "answer": {
+    "value": 1.777e-06,
+    "unit": "mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "C8H10N4O2",
+    "given": {
+     "value": 0.345,
+     "unit": "mg"
+    }
+   }
+  },
+  {
+   "id": "medium-02",
+   "tier": "medium",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole"
+   ],
+   "source": null,
+   "prompt": "How many moles of sodium dihydrogen phosphate, NaH2PO4, are in a sample of mass 67.423 g?",
+   "answer": {
+    "value": 0.562,
+    "unit": "mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "NaH2PO4",
+    "given": {
+     "value": 67.423,
+     "unit": "g"
+    }
+   }
+  },
+  {
+   "id": "medium-03",
+   "tier": "medium",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mole_to_mass",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "Determine the mass (kg) of 5.753 × 10^3 mol urea, CH4N2O.",
+   "answer": {
+    "value": 345.5,
+    "unit": "kg"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_mass",
+    "formula": "CH4N2O",
+    "given": {
+     "value": 5753,
+     "unit": "mol"
+    },
+    "target_unit": "kg"
+   }
+  },
+  {
+   "id": "medium-04",
+   "tier": "medium",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mole_to_mass"
+   ],
+   "source": null,
+   "prompt": "What is the mass of 3.961 mol K2Cr2O7?",
+   "answer": {
+    "value": 1165.0,
+    "unit": "g"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_mass",
+    "formula": "K2Cr2O7",
+    "given": {
+     "value": 3.961,
+     "unit": "mol"
+    },
+    "target_unit": "g"
+   }
+  },
+  {
+   "id": "medium-05",
+   "tier": "medium",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "mole_to_particles"
+   ],
+   "source": null,
+   "prompt": "Calculate the number of formula units in 6.8 g of NaCl.",
+   "answer": {
+    "value": 7e+22,
+    "unit": "formula units"
+   },
+   "tolerance_pct": 1.0,
+   "calc": {
+    "kind": "mass_to_particles",
+    "formula": "NaCl",
+    "given": {
+     "value": 6.8,
+     "unit": "g"
+    },
+    "particle": "formula_units"
+   }
+  },
+  {
+   "id": "medium-06",
+   "tier": "medium",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "formula_ratio",
+    "mole_to_particles"
+   ],
+   "source": null,
+   "prompt": "What is the number of atoms of oxygen (O) in 75.00 g glycerol (C3H8O3)?",
+   "answer": {
+    "value": 1.471e+24,
+    "unit": "atoms O"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_particles",
+    "formula": "C3H8O3",
+    "given": {
+     "value": 75.0,
+     "unit": "g"
+    },
+    "particle": "atoms_of_element",
+    "element": "O"
+   },
+   "_author_check": "Script key shows unit 'g' for this answer; atoms is correct."
+  },
+  {
+   "id": "hard-01",
+   "tier": "hard",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole"
+   ],
+   "source": null,
+   "prompt": "Acetone (CH3COCH3) is a solvent commonly used in nail polish remover. How many moles of acetone are in 13.8 g of acetone?",
+   "answer": {
+    "value": 0.238,
+    "unit": "mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "CH3COCH3",
+    "given": {
+     "value": 13.8,
+     "unit": "g"
+    }
+   }
+  },
+  {
+   "id": "hard-02",
+   "tier": "hard",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "Ammonium nitrate (NH4NO3) is used in agriculture as a high-nitrogen fertilizer. A field of tomato seedlings required a 2.85 kg bag of ammonium nitrate. How many moles of ammonium nitrate were used?",
+   "answer": {
+    "value": 35.6,
+    "unit": "mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "NH4NO3",
+    "given": {
+     "value": 2.85,
+     "unit": "kg"
+    }
+   }
+  },
+  {
+   "id": "hard-03",
+   "tier": "hard",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mole_to_mass",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "What is the mass in kg of 5.95 mol of lactose (C12H22O11)?",
+   "answer": {
+    "value": 2.04,
+    "unit": "kg"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_mass",
+    "formula": "C12H22O11",
+    "given": {
+     "value": 5.95,
+     "unit": "mol"
+    },
+    "target_unit": "kg"
+   }
+  },
+  {
+   "id": "hard-04",
+   "tier": "hard",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mole_to_mass"
+   ],
+   "source": null,
+   "prompt": "A bottle of salad dressing contains 0.0627 moles of acetic acid (C2H4O2). What is the mass in grams of acetic acid?",
+   "answer": {
+    "value": 3.77,
+    "unit": "g"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_mass",
+    "formula": "C2H4O2",
+    "given": {
+     "value": 0.0627,
+     "unit": "mol"
+    },
+    "target_unit": "g"
+   }
+  },
+  {
+   "id": "hard-05",
+   "tier": "hard",
+   "type": "numeric",
+   "skills": [
+    "particles_to_mole",
+    "mole_to_mass",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "A sample of zirconium contains 4.038 × 10^20 atoms. What is the mass (mg) of zirconium in the sample?",
+   "answer": {
+    "value": 61.17,
+    "unit": "mg"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "particles_to_mass",
+    "formula": "Zr",
+    "given": {
+     "value": 4.038e+20,
+     "unit": "atoms"
+    },
+    "target_unit": "mg"
+   }
+  },
+  {
+   "id": "hard-06",
+   "tier": "hard",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "mole_to_particles",
+    "formula_ratio"
+   ],
+   "source": null,
+   "prompt": "Calculate the total number of atoms in a 3.7 g sample of PBr3.",
+   "answer": {
+    "value": 3.3e+22,
+    "unit": "atoms"
+   },
+   "tolerance_pct": 1.5,
+   "calc": {
+    "kind": "mass_to_particles",
+    "formula": "PBr3",
+    "given": {
+     "value": 3.7,
+     "unit": "g"
+    },
+    "particle": "total_atoms"
+   }
+  },
+  {
+   "id": "meval-01",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "formula_ratio",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "The recommended dosage of aspirin, C6H4(CO2H)(CO2CH3), for adults is between 325 mg and 650 mg. If a doctor prescribes the maximum dosage to a patient, how many moles of C atoms would be in that dose?",
+   "answer": {
+    "value": 0.032,
+    "unit": "mol C"
+   },
+   "tolerance_pct": 1.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "C6H4(CO2H)(CO2CH3)",
+    "given": {
+     "value": 650,
+     "unit": "mg"
+    },
+    "element": "C"
+   },
+   "distractors": [
+    "325 mg (lower dose)"
+   ]
+  },
+  {
+   "id": "meval-02",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "particles_to_mole",
+    "mole_to_mass"
+   ],
+   "source": null,
+   "prompt": "What is the mass in grams (g) of 2.54 × 10^17 silver (Ag) atoms?",
+   "answer": {
+    "value": 4.55e-05,
+    "unit": "g"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "particles_to_mass",
+    "formula": "Ag",
+    "given": {
+     "value": 2.54e+17,
+     "unit": "atoms"
+    },
+    "target_unit": "g"
+   }
+  },
+  {
+   "id": "meval-03",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mole_to_mass",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "Oxalic acid (H2C2O4) is a toxic organic acid used as a cleaning agent for removing rust. A laundromat used 10 mL of an oxalic acid cleaning solution to remove a rust stain from a shirt. If the volume of solution used contained 5.55 × 10^-4 mol oxalic acid, what is the mass (mg) of oxalic acid used to clean the stain?",
+   "answer": {
+    "value": 50.0,
+    "unit": "mg"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mol_to_mass",
+    "formula": "H2C2O4",
+    "given": {
+     "value": 0.000555,
+     "unit": "mol"
+    },
+    "target_unit": "mg"
+   },
+   "distractors": [
+    "10 mL"
+   ]
+  },
+  {
+   "id": "meval-04",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "formula_ratio",
+    "mole_to_particles"
+   ],
+   "source": null,
+   "prompt": "Beryl is a type of mineral that can form hexagonal crystals with the chemical formula Be3Al2(SiO3)6. How many atoms of Be are in a 1.43 g sample of beryl?",
+   "answer": {
+    "value": 4.81e+21,
+    "unit": "atoms Be"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_particles",
+    "formula": "Be3Al2(SiO3)6",
+    "given": {
+     "value": 1.43,
+     "unit": "g"
+    },
+    "particle": "atoms_of_element",
+    "element": "Be"
+   }
+  },
+  {
+   "id": "meval-05",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "mole_to_particles",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "Lidocaine (C14H22N2O) is a local anesthetic typically used in dentistry. If a dentist uses 5.00 mL of a 1% solution (10 mg/mL) for a patient, how many molecules of lidocaine were administered?",
+   "answer": {
+    "value": 1.29e+20,
+    "unit": "molecules"
+   },
+   "tolerance_pct": 1.0,
+   "calc": {
+    "kind": "mass_to_particles",
+    "formula": "C14H22N2O",
+    "given": {
+     "value": 50.0,
+     "unit": "mg"
+    },
+    "particle": "formula_units"
+   },
+   "_author_check": "Computed 1.285e20 (rounds to 1.28 or 1.29 depending on intermediate rounding)."
+  },
+  {
+   "id": "meval-06",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "unit_conversion"
+   ],
+   "source": null,
+   "prompt": "Boric acid, H3BO3, is often used in pest control, specifically for crawling insects such as ants and cockroaches. The instructions on a packet recommend dissolving 2500 mg of H3BO3 powder in 300 mL of a sugar solution to make an effective ant bait. How many moles of boric acid are required?",
+   "answer": {
+    "value": 0.04,
+    "unit": "mol"
+   },
+   "tolerance_pct": 1.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "H3BO3",
+    "given": {
+     "value": 2500,
+     "unit": "mg"
+    }
+   },
+   "distractors": [
+    "300 mL"
+   ]
+  },
+  {
+   "id": "meval-07",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "molar_mass"
+   ],
+   "source": null,
+   "prompt": "Calculate the molar mass of a compound if 3.542 moles of it has a mass of 398.1 g.",
+   "answer": {
+    "value": 112.4,
+    "unit": "g/mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "molar_mass_from_data",
+    "given": {
+     "mass_g": 398.1,
+     "mol": 3.542
+    }
+   }
+  },
+  {
+   "id": "meval-08",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole"
+   ],
+   "source": null,
+   "prompt": "A granola bar contains 17.35 grams of sugar (sucrose, C12H22O11) per serving. If only half a bar was eaten, how many moles of sugar were consumed?",
+   "answer": {
+    "value": 0.02534,
+    "unit": "mol"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_to_mol",
+    "formula": "C12H22O11",
+    "given": {
+     "value": 8.675,
+     "unit": "g"
+    }
+   }
+  },
+  {
+   "id": "meval-09",
+   "tier": "module_eval",
+   "type": "numeric",
+   "skills": [
+    "molar_mass",
+    "mole_to_particles"
+   ],
+   "source": null,
+   "prompt": "What is the mass in grams (g) of a single PCl5 molecule?",
+   "answer": {
+    "value": 3.46e-22,
+    "unit": "g"
+   },
+   "tolerance_pct": 0.5,
+   "calc": {
+    "kind": "mass_per_molecule",
+    "formula": "PCl5"
+   }
+  },
+  {
+   "id": "meval-10",
+   "tier": "module_eval",
+   "type": "short_text",
+   "skills": [
+    "molar_mass",
+    "mass_to_mole",
+    "mole_to_particles"
+   ],
+   "source": null,
+   "prompt": "A chemist has two samples of compounds: (a) 40.5 g of ethanol (C2H6O) and (b) 61.5 g of ammonia (NH3). Which compound has the greater number of molecules? Give your answer as either the compound name or chemical formula.",
+   "answer": {
+    "value": "NH3",
+    "accepted": [
+     "ammonia",
+     "nh3"
+    ]
+   },
+   "calc": {
+    "kind": "compare_molecules",
+    "samples": [
+     {
+      "formula": "C2H6O",
+      "mass_g": 40.5
+     },
+     {
+      "formula": "NH3",
+      "mass_g": 61.5
+     }
+    ]
+   }
+  }
+ ]
+}
