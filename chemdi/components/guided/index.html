@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>guided question</title>
+<style>
+:root{--ink:#262730;--prim:#0f9090;--line:rgba(128,128,128,.35);--chip:rgba(15,144,144,.16);--ok:#1e9e55;--bad:#d0382e;--warn:#e08a00}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:transparent}
+body{font:16px/1.5 "Source Sans Pro","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink)}
+#root{margin:2px;border:1px solid var(--line);border-radius:12px;padding:16px 18px 14px}
+.prompt{font-size:1.15rem;line-height:1.4;margin:0 0 12px}
+.prompt b{color:var(--prim)}
+.given{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;font-size:.92rem}
+.given .lab{opacity:.7}
+.chip{background:var(--chip);border-radius:999px;padding:1px 11px}
+.step{border-left:3px solid var(--prim);padding:2px 0 2px 14px;margin:0 0 10px}
+.st{font-weight:600;font-size:.95rem;margin-bottom:2px}
+.eq{font-size:1.05rem;line-height:2.7}
+input.bl{font:inherit;font-weight:600;color:var(--ink);width:5.4em;text-align:center;background:rgba(255,200,0,.22);
+  border:1.5px solid #d29a00;border-bottom-width:3px;border-radius:7px;padding:2px 4px;margin:0 3px;vertical-align:middle}
+input.bl.w{width:8.4em}
+input.bl:focus{outline:2px solid var(--prim);outline-offset:1px}
+input.bl.correct{background:rgba(30,158,85,.25);border-color:var(--ok)}
+input.bl.incorrect{background:rgba(220,50,40,.22);border-color:var(--bad)}
+input.bl.unreadable{background:rgba(240,140,0,.25);border-color:var(--warn)}
+.bar{display:flex;gap:8px;margin-top:4px}
+button{font:inherit;font-size:.95rem;border-radius:8px;padding:5px 16px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.p{background:var(--prim);border-color:var(--prim);color:#fff}
+button[hidden],.ans[hidden]{display:none}
+.msg{margin-top:8px;font-size:.93rem}
+.msg div{padding:6px 10px;border-radius:8px;margin-top:6px}
+.msg .ok{background:rgba(30,158,85,.2)}.msg .bad{background:rgba(220,50,40,.18)}.msg .warn{background:rgba(240,140,0,.2)}
+.ans{margin-top:10px;border:1px dashed var(--line);border-radius:8px;padding:8px 12px}
+.ans .eq{line-height:1.9}
+</style></head>
+<body><div id="root"></div>
+<script>
+const root=document.getElementById("root");
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const fm=s=>esc(s).replace(/\^(-?\d+)/g,"<sup>$1</sup>").replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>");
+const fmt=a=>{if(a!==0&&(Math.abs(a)>=1e5||Math.abs(a)<1e-3)){const[m,e]=a.toExponential().split("e");return m+" × 10^"+e.replace("+","")}return String(a)};
+const send=(type,extra)=>window.parent.postMessage(Object.assign({isStreamlitMessage:true,type},extra),"*");
+let sig=null,inputs={},cur=null,seq=0,lastH=0,panelOpen=false;
+
+function eqHtml(line,wide){
+  return line.split(/\{(b\d+)\}/).map((p,i)=>i%2
+    ?`<input class="bl${wide[p]?" w":""}" data-b="${p}" inputmode="decimal" autocomplete="off" placeholder="?" aria-label="Blank ${p.slice(1)}">`
+    :fm(p)).join("");
+}
+function build(a){
+  const s=a.spec;
+  let h=`<div class="prompt"><b>Question ${a.number}.</b> ${fm(s.prompt)}</div>`;
+  if(s.given.length)h+=`<div class="given"><span class="lab">Given</span>${s.given.map(g=>`<span class="chip">${fm(g)}</span>`).join("")}</div>`;
+  s.groups.forEach(g=>{h+=`<div class="step">${g.title?`<div class="st">${fm(g.title)}</div>`:""}${g.lines.map(l=>`<div class="eq">${eqHtml(l,s.wide)}</div>`).join("")}</div>`});
+  h+=`<div class="bar"><button class="p" id="chk">Check</button><button id="ans" hidden>Show answers</button></div><div class="msg" id="msg"></div><div class="ans" id="panel" hidden></div>`;
+  root.innerHTML=h;
+  inputs={};
+  root.querySelectorAll("input.bl").forEach(n=>{
+    inputs[n.dataset.b]=n;
+    if(a.initial&&a.initial[n.dataset.b]!=null)n.value=a.initial[n.dataset.b];
+    n.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+  });
+  document.getElementById("chk").onclick=check;
+  document.getElementById("ans").onclick=()=>{panelOpen=!panelOpen;showPanel()};
+}
+function check(){
+  const values={};
+  Object.entries(inputs).forEach(([b,n])=>values[b]=n.value);
+  send("streamlit:setComponentValue",{value:{nonce:Date.now()*1000+(++seq),values},dataType:"json"});
+}
+function showPanel(){
+  const p=document.getElementById("panel"),a=cur;
+  p.hidden=!(panelOpen&&a.answers);
+  if(p.hidden){fit();return}
+  p.innerHTML=a.spec.groups.map(g=>`${g.title?`<div class="st">${fm(g.title)}</div>`:""}${g.lines.map(l=>`<div class="eq">${l.split(/\{(b\d+)\}/).map((t,i)=>i%2?`<b>${fm(fmt(a.answers[t]))}</b>`:fm(t)).join("")}</div>`).join("")}`).join("");
+  fit();
+}
+function update(a){
+  cur=a;
+  const res=a.results,ck=a.checked||{},tot=Object.keys(inputs).length;
+  let ok=0,bad=0,unr=0;
+  Object.entries(inputs).forEach(([b,n])=>{
+    n.classList.remove("correct","incorrect","unreadable");
+    if(res&&res[b]){
+      if(n.value===ck[b])n.classList.add(res[b]);
+      if(res[b]==="correct")ok++;else if(res[b]==="incorrect")bad++;else unr++;
+    }
+  });
+  let m="";
+  if(res){
+    if(ok===tot)m=`<div class="ok">All blanks correct.</div>`;
+    else{
+      if(unr)m+=`<div class="warn">Orange = empty or not a number. Examples: 0.645, 5.66e24, 5.66 x 10^24.</div>`;
+      if(bad)m+=`<div class="bad">${ok} of ${tot} blanks correct. Check the red boxes and try again.</div>`;
+    }
+  }
+  document.getElementById("msg").innerHTML=m;
+  document.getElementById("ans").hidden=!a.answers;
+  showPanel();
+}
+function fit(){
+  const h=Math.ceil(root.getBoundingClientRect().height)+8;
+  if(h!==lastH){lastH=h;send("streamlit:setFrameHeight",{height:h})}
+}
+function theme(t){
+  if(t&&t.textColor)document.documentElement.style.setProperty("--ink",t.textColor);
+}
+window.addEventListener("message",e=>{
+  if(!e.data||e.data.type!=="streamlit:render")return;
+  const a=e.data.args;theme(e.data.theme);
+  const s=JSON.stringify(a.spec)+a.number;
+  if(s!==sig){sig=s;build(a)}
+  update(a);fit();
+});
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(fit).observe(root);
+send("streamlit:componentReady",{apiVersion:1});
+</script></body></html>
