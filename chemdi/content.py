@@ -1,0 +1,38 @@
+"""Load lesson content from /content. No Streamlit imports, so it is easy to test.
+
+Files are tiny, so they are re-read on every run: edit a JSON file, refresh the
+browser, and the change shows up.
+"""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+ASSETS = ROOT / "assets"
+
+
+def load_lesson():
+    return json.loads((CONTENT / "lesson.json").read_text(encoding="utf-8"))
+
+
+def load_questions():
+    return json.loads((CONTENT / "questions.json").read_text(encoding="utf-8"))["questions"]
+
+
+def questions_for_tier(tier):
+    return [q for q in load_questions() if q["tier"] == tier]
+
+
+def worked_example_image(n):
+    """Path to assets/worked_example_N.png, or None if it has not been added yet."""
+    path = ASSETS / f"worked_example_{n}.png"
+    return path if path.exists() else None
+
+
+def worked_example_text(n):
+    """Markdown body of 'Example N' from content/worked_examples.md (fallback / text version)."""
+    text = (CONTENT / "worked_examples.md").read_text(encoding="utf-8")
+    pattern = rf"^## Example {n}\..*?\n(.*?)(?=^---\s*$|^## Example |\Z)"
+    m = re.search(pattern, text, flags=re.S | re.M)
+    return m.group(1).strip() if m else ""
