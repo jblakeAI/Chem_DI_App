@@ -1,74 +1,85 @@
-"""Stage 3 - Guided practice ("we do"): fill in the blanks of a worked solution."""
-import re
+"""Stage 3 - Guided practice ("we do"): fill in the blanks inside a worked solution.
+
+Each question is drawn by a small custom component (components/guided/index.html) so the
+blanks sit inside the equation text. The component only collects what the student typed;
+grading and progress stay here in Python.
+"""
+from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from . import content, state
 from .checking import check_numeric
-from .formatting import fmt_number, pretty
 
-PLACEHOLDER = re.compile(r"\{(b\d+)\}")
+_COMPONENT = components.declare_component(
+    "guided_question", path=str(Path(__file__).parent / "components" / "guided")
+)
 
 
-def _blank_order(question):
-    """Blank ids in the order they appear in the steps -> {id: display number}."""
-    text = " ".join(s["template"] for s in question["steps"])
-    ids = list(dict.fromkeys(PLACEHOLDER.findall(text)))
-    return {b: n for n, b in enumerate(ids, start=1)}
+def _groups(steps):
+    """[(title or None, [templates])]: a titled step starts a group, untitled steps join the previous one."""
+    groups = []
+    for s in steps:
+        if s.get("title") or not groups:
+            groups.append((s.get("title"), []))
+        groups[-1][1].append(s["template"])
+    return groups
+
+
+def _is_wide(spec):
+    a = abs(spec["answer"])
+    return a >= 1e5 or 0 < a < 1e-3
+
+
+def _spec(q):
+    """What the browser needs to draw the question. Answers are NOT included."""
+    return {
+        "prompt": q["prompt"],
+        "given": [f"{k} = {v}" for k, v in q.get("given_constants", {}).items()],
+        "groups": [{"title": t, "lines": lines} for t, lines in _groups(q["steps"])],
+        "wide": {b: _is_wide(s) for b, s in q["blanks"].items()},
+    }
+
+
+def grade(q, values):
+    """{blank: 'correct' | 'incorrect' | 'unreadable'} for the typed values {blank: text}."""
+    return {
+        b: check_numeric(values.get(b, ""), spec["answer"], q["tolerance_pct"])
+        for b, spec in q["blanks"].items()
+    }
 
 
 def _question(i, q):
     qid = q["id"]
-    numbering = _blank_order(q)
-    with st.container(border=True):
-        st.markdown(f"**Question {i}.** {pretty(q['prompt'])}")
-        if q.get("given_constants"):
-            given = ", ".join(f"{k} = {v}" for k, v in q["given_constants"].items())
-            st.caption(f"Given: {given}")
-
-        for step in q["steps"]:
-            if step.get("title"):
-                st.markdown(f"**{step['title']}**")
-            line = PLACEHOLDER.sub(lambda m: f"**[{numbering[m.group(1)]}]**", step["template"])
-            st.markdown(pretty(line))
-
-        cols = st.columns(min(3, len(numbering)))
-        for blank, n in numbering.items():
-            unit = q["blanks"][blank].get("unit")
-            label = f"[{n}]" + (f" ({unit})" if unit else "")
-            cols[(n - 1) % len(cols)].text_input(label, key=f"{qid}_{blank}")
-
-        if st.button("Check", key=f"check_{qid}"):
-            results = {
-                b: check_numeric(st.session_state[f"{qid}_{b}"], spec["answer"], q["tolerance_pct"])
-                for b, spec in q["blanks"].items()
-            }
-            state.record(qid, all(r == "correct" for r in results.values()), results=results)
-
-        prog = state.get(qid)
-        if prog:
-            marks = {"correct": "✅", "incorrect": "❌", "unreadable": "⚠️"}
-            line = "  ".join(f"{marks[prog['results'][b]]} [{n}]" for b, n in numbering.items())
-            st.markdown(line)
-            if prog["correct"]:
-                st.success("All blanks correct.")
-            else:
-                if "unreadable" in prog["results"].values():
-                    st.warning("⚠️ = could not read that as a number. Examples: 0.645, 5.66e24, 5.66 x 10^24.")
-                else:
-                    st.error("Check the ❌ blanks and try again.")
-                if prog["attempts"] >= 2:
-                    with st.expander("Show answers"):
-                        for b, n in numbering.items():
-                            spec = q["blanks"][b]
-                            st.markdown(pretty(f"[{n}] = {fmt_number(spec['answer'])} {spec.get('unit', '')}"))
+    prog = state.get(qid)
+    show_answers = bool(prog) and not prog["correct"] and prog["attempts"] >= 2
+    value = _COMPONENT(
+        spec=_spec(q),
+        number=i,
+        results=prog["results"] if prog else None,
+        checked=prog["checked"] if prog else None,
+        initial=prog["checked"] if prog else {},
+        answers={b: s["answer"] for b, s in q["blanks"].items()} if show_answers else None,
+        key=f"guided_{qid}",
+        default=None,
+    )
+    # the component keeps returning its last value, so act only on a new Check click
+    if value and value["nonce"] != (prog or {}).get("nonce"):
+        results = grade(q, value["values"])
+        state.record(
+            qid, all(r == "correct" for r in results.values()),
+            results=results, checked=value["values"], nonce=value["nonce"],
+        )
+        st.rerun()
 
 
 def render():
     st.header("Guided practice")
-    st.caption("We do: complete the steps of each solution. Answers within about 0.5% are accepted, so small rounding differences are fine.")
-    questions = content.questions_for_tier("fill_in")
-    for i, q in enumerate(questions, start=1):
+    st.markdown(
+        "**Instructions: Fill each yellow box to complete the solution, then press Check (or Enter).**")
+    st.badge("Answers within about 0.5% are accepted. Scientific notation works: 5.66e24 or 5.66 x 10^24.", icon=":material/note_alt:", color="orange")
+    for i, q in enumerate(content.questions_for_tier("fill_in"), start=1):
         _question(i, q)
     st.divider()
     state.continue_button("Continue to independent practice", state.STAGES[3])
