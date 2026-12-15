@@ -17,6 +17,7 @@
    },
    "steps": [
     {
+     "title": "Step 1",
      "template": "Molar mass of Cu(NO3)2 = (1 × molar mass of Cu) + 2 × (1 × molar mass of N) + 2 × ({b1} × molar mass of O)"
     },
     {
@@ -58,7 +59,7 @@
    },
    "steps": [
     {
-     "title": "Step 2",
+     "title": "Step 1",
      "template": "45.0 g × (1 mol / {b1} g) = {b2} mol"
     }
    ],

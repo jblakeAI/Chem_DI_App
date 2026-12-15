@@ -22,17 +22,19 @@ def test_every_stage_renders():
         assert not at.exception, (s, at.exception)
 
 
-def test_guided_correct_and_wrong():
+def test_guided_renders_and_grades():
+    """Blanks now live in a custom component (not drivable by AppTest), so test render + Python grading."""
+    from chemdi import content
+    from chemdi.stage_guided import grade
     at = fresh("3. Guided practice")
-    # fill-01: blanks are 3, 6, 187.57 (first three text inputs)
-    for key, val in (("fill-01_b1", "3"), ("fill-01_b2", "6"), ("fill-01_b3", "187.57")):
-        at.text_input(key=key).input(val)
-    at.button(key="check_fill-01").click().run()
-    assert any("All blanks correct" in s.value for s in at.success)
-    at.text_input(key="fill-02_b1").input("69.72")
-    at.text_input(key="fill-02_b2").input("0.5")
-    at.button(key="check_fill-02").click().run()
-    assert any("try again" in e.value for e in at.error)
+    assert not at.exception, at.exception
+    qs = {q["id"]: q for q in content.questions_for_tier("fill_in")}
+    ok = grade(qs["fill-01"], {"b1": "3", "b2": "6", "b3": "187.57"})
+    assert set(ok.values()) == {"correct"}
+    mixed = grade(qs["fill-02"], {"b1": "69.72", "b2": "0.5"})
+    assert mixed == {"b1": "correct", "b2": "incorrect"}
+    assert grade(qs["fill-05"], {"b5": "5.66 x 10^24"})["b5"] == "correct"
+    assert grade(qs["fill-02"], {})["b1"] == "unreadable"  # empty blank
 
 
 def test_independent_flow_and_reveal():
