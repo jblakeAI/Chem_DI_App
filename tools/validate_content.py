@@ -11,6 +11,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from chemdi.checking import count_sig_figs
+from chemdi.formatting import format_sig
+
 MASSES = json.loads((ROOT / "content/atomic_masses.json").read_text(encoding="utf-8"))
 ELEMENTS = MASSES["elements"]
 NA = MASSES["avogadro"]
@@ -114,6 +118,12 @@ def main():
             if used != set(q["blanks"]):
                 errors.append(f"{qid}: blanks {sorted(q['blanks'])} != template placeholders {sorted(used)}")
             stated = list(q["blanks"].values())[-1]["answer"]  # final blank = final answer
+            for b, spec in q["blanks"].items():
+                sf = spec.get("sig_figs")
+                if sf is None and not spec.get("exact"):
+                    errors.append(f"{qid}.{b}: needs sig_figs (or exact: true for a counted number)")
+                elif sf is not None and count_sig_figs(format_sig(spec["answer"], sf)) != sf:
+                    errors.append(f"{qid}.{b}: answer {spec['answer']} cannot be written with {sf} sig figs unambiguously")
         else:
             stated = q["answer"]["value"]
 

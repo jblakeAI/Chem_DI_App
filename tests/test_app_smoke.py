@@ -28,6 +28,7 @@ def test_guided_renders_and_grades():
     from chemdi.stage_guided import grade
     at = fresh("3. Guided practice")
     assert not at.exception, at.exception
+    assert len(at.tabs) == len(content.questions_for_tier("fill_in"))  # one tab per question
     qs = {q["id"]: q for q in content.questions_for_tier("fill_in")}
     ok = grade(qs["fill-01"], {"b1": "3", "b2": "6", "b3": "187.57"})
     assert set(ok.values()) == {"correct"}
@@ -35,6 +36,42 @@ def test_guided_renders_and_grades():
     assert mixed == {"b1": "correct", "b2": "incorrect"}
     assert grade(qs["fill-05"], {"b5": "5.66 x 10^24"})["b5"] == "correct"
     assert grade(qs["fill-02"], {})["b1"] == "unreadable"  # empty blank
+
+
+def test_guided_significant_figures():
+    from chemdi import content
+    from chemdi.formatting import format_sig
+    from chemdi.stage_guided import grade, grade_detail
+    qs = {q["id"]: q for q in content.questions_for_tier("fill_in")}
+    # right value, wrong sig figs -> 'sigfig' (orange), with a too-few / too-many note
+    res, notes = grade_detail(qs["fill-01"], {"b1": "3", "b2": "6", "b3": "187.6"})
+    assert res["b3"] == "sigfig" and notes["b3"] == {"given": 4, "direction": "few"}
+    res, notes = grade_detail(qs["fill-02"], {"b1": "69.72", "b2": "0.6450"})
+    assert res["b2"] == "sigfig" and notes["b2"] == {"given": 4, "direction": "many"}
+    assert grade(qs["fill-04"], {"b1": "39.1"})["b1"] == "sigfig"        # 4 sf required (39.10)
+    assert grade(qs["fill-05"], {"b5": "5.660e24"})["b5"] == "sigfig"
+    assert grade(qs["fill-05"], {"b5": "5.7e24"})["b5"] == "incorrect"   # off by more than 0.5%: red, not orange
+    assert grade(qs["fill-01"], {"b1": "3.0"})["b1"] == "correct"        # counted number: no sig-fig rule
+    # every stated answer, written with its own sig figs, is fully correct
+    for q in qs.values():
+        vals = {b: format_sig(s["answer"], s.get("sig_figs")) for b, s in q["blanks"].items()}
+        assert set(grade(q, vals).values()) == {"correct"}, q["id"]
+
+
+def test_remedial_prompt_threshold():
+    """Orange flags on 4 questions: no remedial prompt; on 5: prompt with a (disabled) placeholder button."""
+    def run(n):
+        at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
+        at.session_state["progress"] = {
+            f"fill-0{i}": {"attempts": 1, "correct": False, "results": {}, "checked": {}, "nonce": 1, "sf_flagged": True}
+            for i in range(1, n + 1)}
+        at.run()
+        at.sidebar.radio[0].set_value("3. Guided practice").run()
+        assert not at.exception, at.exception
+        return at
+    assert not any("review module" in w.value for w in run(4).warning)
+    at = run(5)
+    assert any("5 of 6" in w.value for w in at.warning)
 
 
 def test_independent_flow_and_reveal():

@@ -6,8 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from chemdi import content
-from chemdi.checking import check_numeric, check_text, parse_number
-from chemdi.formatting import fmt_number, pretty
+from chemdi.checking import check_numeric, check_text, count_sig_figs, parse_number
+from chemdi.formatting import fmt_number, format_sig, pretty
 
 
 def close(a, b):
@@ -52,6 +52,29 @@ def test_pretty():
     assert pretty("Step 2: 12.3 g") == "Step 2: 12.3 g"
     assert fmt_number(5.66e24) == "5.66 × 10^24"
     assert fmt_number(0.645) == "0.645"
+
+
+def test_count_sig_figs():
+    cases = {"0.645": 3, "187.57": 5, "0.001519": 4, "5.66e24": 3, "5.66 x 10^24": 3, "5.66 × 10²⁴": 3,
+             "39.10": 4, "39.1": 3, "0.0146": 3, "1,165.0": 5, "1000": 1, "1000.": 4, "0.153 mol": 3, "0": 1}
+    for text, want in cases.items():
+        assert count_sig_figs(text) == want, (text, count_sig_figs(text), want)
+    assert count_sig_figs("abc") is None and count_sig_figs("") is None
+
+
+def test_format_sig():
+    assert format_sig(39.1, 4) == "39.10" and format_sig(0.001519, 4) == "0.001519"
+    assert format_sig(5.66e24, 3) == "5.66 × 10^24" and format_sig(187.57, 5) == "187.57"
+    assert format_sig(3) == "3"
+
+
+def test_guided_blanks_declare_sig_figs():
+    for q in content.questions_for_tier("fill_in"):
+        for b, spec in q["blanks"].items():
+            sf = spec.get("sig_figs")
+            assert sf or spec.get("exact"), (q["id"], b)
+            if sf:
+                assert count_sig_figs(format_sig(spec["answer"], sf)) == sf, (q["id"], b)
 
 
 def test_every_stated_answer_is_accepted():

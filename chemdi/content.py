@@ -36,3 +36,9 @@ def worked_example_text(n):
     pattern = rf"^## Example {n}\..*?\n(.*?)(?=^---\s*$|^## Example |\Z)"
     m = re.search(pattern, text, flags=re.S | re.M)
     return m.group(1).strip() if m else ""
+
+
+def load_sigfig_guide():
+    """Markdown of the significant-figure quick guide (content/sigfig_guide.md), or a placeholder."""
+    path = CONTENT / "sigfig_guide.md"
+    return path.read_text(encoding="utf-8") if path.exists() else "*Significant figure guide coming soon.*"

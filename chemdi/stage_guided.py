@@ -10,11 +10,17 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from . import content, state
-from .checking import check_numeric
+from .checking import check_numeric, count_sig_figs
+from .formatting import format_sig
 
 _COMPONENT = components.declare_component(
     "guided_question", path=str(Path(__file__).parent / "components" / "guided")
 )
+
+# Remedial module: set to its URL (or page) once it exists; None shows a disabled "coming soon" button.
+SIGFIG_MODULE_URL = None
+# Show the remedial prompt when MORE than this many guided questions have been flagged for sig figs.
+REMEDIAL_THRESHOLD = 2
 
 
 def _groups(steps):
@@ -42,12 +48,53 @@ def _spec(q):
     }
 
 
+def grade_detail(q, values):
+    """Grade typed values {blank: text}.
+
+    Returns (results, notes). results[blank] is 'correct', 'incorrect', 'unreadable', or 'sigfig'
+    (value within tolerance but the wrong number of significant figures). notes[blank] =
+    {"given": n, "direction": "few" | "many"} for each 'sigfig' blank. Blanks with no `sig_figs`
+    in the content (exact counts) are only checked for value.
+    """
+    results, notes = {}, {}
+    for b, spec in q["blanks"].items():
+        text = values.get(b, "")
+        r = check_numeric(text, spec["answer"], q["tolerance_pct"])
+        need = spec.get("sig_figs")
+        if r == "correct" and need is not None:
+            given = count_sig_figs(text)
+            if given != need:
+                r = "sigfig"
+                notes[b] = {"given": given, "direction": "few" if given < need else "many"}
+        results[b] = r
+    return results, notes
+
+
 def grade(q, values):
-    """{blank: 'correct' | 'incorrect' | 'unreadable'} for the typed values {blank: text}."""
-    return {
-        b: check_numeric(values.get(b, ""), spec["answer"], q["tolerance_pct"])
-        for b, spec in q["blanks"].items()
-    }
+    """{blank: 'correct' | 'incorrect' | 'unreadable' | 'sigfig'} for the typed values {blank: text}."""
+    return grade_detail(q, values)[0]
+
+
+@st.dialog("Significant figure rules: quick guide", width="large")
+def _sigfig_guide():
+    st.markdown(content.load_sigfig_guide())
+
+
+def _remedial_prompt(n_flagged, total):
+    """Shown once more than REMEDIAL_THRESHOLD questions have had significant-figure errors."""
+    if n_flagged <= REMEDIAL_THRESHOLD:
+        return
+    st.warning(
+        f"Significant-figure errors showed up on {n_flagged} of {total} guided questions. "
+        "Work through the significant figures review module (lesson and questions) before moving on.",
+        icon=":material/school:",
+    )
+    st.link_button(
+        "Significant figures review module" + ("" if SIGFIG_MODULE_URL else " (coming soon)"),
+        SIGFIG_MODULE_URL or "#",
+        disabled=SIGFIG_MODULE_URL is None,
+        icon=":material/menu_book:",
+    )
 
 
 def _question(i, q):
@@ -58,28 +105,52 @@ def _question(i, q):
         spec=_spec(q),
         number=i,
         results=prog["results"] if prog else None,
+        notes=prog.get("notes") if prog else None,
         checked=prog["checked"] if prog else None,
         initial=prog["checked"] if prog else {},
-        answers={b: s["answer"] for b, s in q["blanks"].items()} if show_answers else None,
+        answers={b: format_sig(s["answer"], s.get("sig_figs")) for b, s in q["blanks"].items()} if show_answers else None,
         key=f"guided_{qid}",
         default=None,
     )
     # the component keeps returning its last value, so act only on a new Check click
     if value and value["nonce"] != (prog or {}).get("nonce"):
-        results = grade(q, value["values"])
+        results, notes = grade_detail(q, value["values"])
+        flagged = "sigfig" in results.values() or bool(prog and prog.get("sf_flagged"))  # sticky
         state.record(
             qid, all(r == "correct" for r in results.values()),
-            results=results, checked=value["values"], nonce=value["nonce"],
+            results=results, notes=notes, checked=value["values"], nonce=value["nonce"], sf_flagged=flagged,
         )
         st.rerun()
+    if prog and "sigfig" in prog["results"].values():
+        if st.button("Significant figure rules quick guide", key=f"sfguide_{qid}", icon=":material/menu_book:"):
+            _sigfig_guide()
+
+
+# Only this stage is widened (set_page_config is global, so override the container width with CSS).
+WIDE_CSS = """
+<style>
+[data-testid="stMainBlockContainer"], .block-container {max-width: min(1400px, 97vw) !important;}
+</style>
+"""
 
 
 def render():
     st.header("Guided practice")
     st.markdown(
-        "**Instructions: Fill each yellow box to complete the solution, then press Check (or Enter).**")
-    st.badge("Answers within about 0.5% are accepted. Scientific notation works: 5.66e24 or 5.66 x 10^24.", icon=":material/note_alt:", color="orange")
-    for i, q in enumerate(content.questions_for_tier("fill_in"), start=1):
-        _question(i, q)
+        "**Instructions: Fill each :yellow-background[yellow] box to complete the solution, then press Check (or Enter).**"
+    )
+    st.badge("Answers within about 0.5% are accepted, with the correct number of significant figures.", icon=":material/note_alt:")
+    st.badge("Scientific notation works: 5.66e24 or 5.66 x 10^24.", icon=":material/calculate:", color="orange")
+    st.markdown(WIDE_CSS, unsafe_allow_html=True)
+    questions = content.questions_for_tier("fill_in")
+    done = state.n_correct([q["id"] for q in questions])
+    st.progress(done / len(questions), text=f"{done} of {len(questions)} complete ({done / len(questions):.0%})")
+    _remedial_prompt(sum(bool((state.get(q["id"]) or {}).get("sf_flagged")) for q in questions), len(questions))
+    # All tabs stay mounted, so typed answers are kept when moving between questions.
+    # Labels are static on purpose: changing a tab label makes Streamlit jump back to the first tab.
+    tabs = st.tabs([f"Question {i}" for i in range(1, len(questions) + 1)])
+    for i, (tab, q) in enumerate(zip(tabs, questions), start=1):
+        with tab:
+            _question(i, q)
     st.divider()
     state.continue_button("Continue to independent practice", state.STAGES[3])

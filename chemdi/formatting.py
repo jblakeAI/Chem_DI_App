@@ -1,4 +1,5 @@
 """Display helpers: turn plain-text chemistry into nicer text (H3PO4 -> H₃PO₄, 10^23 -> 10²³)."""
+import math
 import re
 
 _SUB = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
@@ -20,3 +21,14 @@ def fmt_number(x):
         mant, exp = s.split("e")
         return f"{mant} × 10^{int(exp)}"
     return s
+
+
+def format_sig(x, sig_figs=None):
+    """Format x with exactly sig_figs significant figures (39.1, 4 -> '39.10'); fmt_number if None."""
+    if sig_figs is None:
+        return fmt_number(x)
+    if x != 0 and (abs(x) >= 1e5 or abs(x) < 1e-3):
+        mant, exp = f"{x:.{sig_figs - 1}e}".split("e")
+        return f"{mant} × 10^{int(exp)}"
+    decimals = max(sig_figs - 1 - math.floor(math.log10(abs(x))), 0) if x else sig_figs - 1
+    return f"{x:.{decimals}f}"
