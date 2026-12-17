@@ -77,6 +77,13 @@ def test_guided_blanks_declare_sig_figs():
                 assert count_sig_figs(format_sig(spec["answer"], sf)) == sf, (q["id"], b)
 
 
+def test_worked_example_matching():
+    want = {"fill-01": 1, "fill-02": 2, "fill-03": 5, "fill-04": 6, "fill-05": 4, "fill-06": 7}
+    for q in content.questions_for_tier("fill_in"):
+        assert content.worked_example_for(q)[0] == want[q["id"]], q["id"]
+    assert content.worked_example_for({"skills": ["molar_mass"], "worked_example": "we-6"})[0] == 6
+
+
 def test_every_stated_answer_is_accepted():
     """Each question's own answer, typed the way the JSON stores it, must pass."""
     for q in content.load_questions():

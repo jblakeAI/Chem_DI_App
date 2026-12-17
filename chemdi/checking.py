@@ -22,6 +22,13 @@ _NUMBER = re.compile(
 )
 
 
+def _clean(text):
+    """Normalise typed text: unicode superscripts/minus, thousands separators."""
+    s = str(text).translate(_SUPERSCRIPTS).replace("−", "-").replace("–", "-")
+    # remove thousands separators like 1,165.0 (but leave "0,153" alone)
+    return re.sub(r"\b([1-9]\d{0,2}(?:,\d{3})+)\b", lambda m: m.group(1).replace(",", ""), s)
+
+
 def parse_number(text):
     """Return a float, or None if the text cannot be read as a number.
 
@@ -29,10 +36,7 @@ def parse_number(text):
     """
     if text is None:
         return None
-    s = str(text).translate(_SUPERSCRIPTS).replace("−", "-").replace("–", "-")
-    # remove thousands separators like 1,165.0 (but leave "0,153" alone)
-    s = re.sub(r"\b([1-9]\d{0,2}(?:,\d{3})+)\b", lambda m: m.group(1).replace(",", ""), s)
-    m = _NUMBER.match(s)
+    m = _NUMBER.match(_clean(text))
     if not m:
         return None
     value = float(m.group("mant"))
@@ -40,6 +44,25 @@ def parse_number(text):
     if exp is not None:
         value *= 10 ** int(exp)
     return value
+
+
+def count_sig_figs(text):
+    """Number of significant figures in a typed number, or None if it cannot be read.
+
+    Counts the digits of the mantissa, so 5.66 x 10^24 -> 3. Leading zeros never count
+    (0.001519 -> 4); trailing zeros count after a decimal point (39.10 -> 4); trailing zeros
+    of a whole number without a decimal point do not (1000 -> 1; write 1.000 x 10^3 or 1000. for 4).
+    """
+    if text is None:
+        return None
+    m = _NUMBER.match(_clean(text))
+    if not m:
+        return None
+    mant = m.group("mant").lstrip("+-")
+    digits = mant.replace(".", "").lstrip("0")
+    if "." not in mant:
+        digits = digits.rstrip("0")
+    return len(digits) or 1
 
 
 def check_numeric(user_text, answer, tolerance_pct):

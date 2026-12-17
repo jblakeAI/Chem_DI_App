@@ -4,6 +4,8 @@ Each question is drawn by a small custom component (components/guided/index.html
 blanks sit inside the equation text. The component only collects what the student typed;
 grading and progress stay here in Python.
 """
+import inspect
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -21,6 +23,10 @@ _COMPONENT = components.declare_component(
 SIGFIG_MODULE_URL = None
 # Show the remedial prompt when MORE than this many guided questions have been flagged for sig figs.
 REMEDIAL_THRESHOLD = 2
+# A "wrong attempt" is a Check with at least one red or orange box (empty boxes and repeat checks don't count).
+EXAMPLE_LINK_AFTER_WRONG = 1   # offer a link to the matching worked example after this many wrong attempts
+SHOW_ANSWERS_AFTER_WRONG = 2   # offer "Show answers" after this many wrong attempts
+_TABS_HAVE_DEFAULT = "default" in inspect.signature(st.tabs).parameters
 
 
 def _groups(steps):
@@ -48,24 +54,33 @@ def _spec(q):
     }
 
 
+def final_blank(q):
+    """The blank holding the question's final answer: the last placeholder in the worked solution."""
+    return re.findall(r"\{(b\d+)\}", " ".join(s["template"] for s in q["steps"]))[-1]
+
+
 def grade_detail(q, values):
     """Grade typed values {blank: text}.
 
     Returns (results, notes). results[blank] is 'correct', 'incorrect', 'unreadable', or 'sigfig'
-    (value within tolerance but the wrong number of significant figures). notes[blank] =
-    {"given": n, "direction": "few" | "many"} for each 'sigfig' blank. Blanks with no `sig_figs`
-    in the content (exact counts) are only checked for value.
+    (value within tolerance but the wrong number of significant figures).
+
+    Significant figures: the FINAL answer must have exactly the required number. Earlier steps only
+    need at least that many (too few would change the final answer through rounding; extra digits
+    are harmless). Blanks with no `sig_figs` (exact counts) are only checked for value.
+    notes[blank] = {"given": n, "direction": "few" | "many", "final": bool} for each 'sigfig' blank.
     """
     results, notes = {}, {}
+    last = final_blank(q)
     for b, spec in q["blanks"].items():
         text = values.get(b, "")
         r = check_numeric(text, spec["answer"], q["tolerance_pct"])
         need = spec.get("sig_figs")
         if r == "correct" and need is not None:
             given = count_sig_figs(text)
-            if given != need:
+            if given < need or (b == last and given > need):
                 r = "sigfig"
-                notes[b] = {"given": given, "direction": "few" if given < need else "many"}
+                notes[b] = {"given": given, "direction": "few" if given < need else "many", "final": b == last}
         results[b] = r
     return results, notes
 
@@ -100,7 +115,8 @@ def _remedial_prompt(n_flagged, total):
 def _question(i, q):
     qid = q["id"]
     prog = state.get(qid)
-    show_answers = bool(prog) and not prog["correct"] and prog["attempts"] >= 2
+    wrong = (prog or {}).get("wrong_attempts", 0)
+    show_answers = bool(prog) and not prog["correct"] and wrong >= SHOW_ANSWERS_AFTER_WRONG
     value = _COMPONENT(
         spec=_spec(q),
         number=i,
@@ -116,11 +132,18 @@ def _question(i, q):
     if value and value["nonce"] != (prog or {}).get("nonce"):
         results, notes = grade_detail(q, value["values"])
         flagged = "sigfig" in results.values() or bool(prog and prog.get("sf_flagged"))  # sticky
+        had_error = any(r in ("incorrect", "sigfig") for r in results.values())
+        repeat = value["values"] == (prog or {}).get("checked")  # same answers checked again: not a new attempt
         state.record(
             qid, all(r == "correct" for r in results.values()),
             results=results, notes=notes, checked=value["values"], nonce=value["nonce"], sf_flagged=flagged,
+            wrong_attempts=wrong + (1 if had_error and not repeat else 0),
         )
         st.rerun()
+    if prog and not prog["correct"] and wrong >= EXAMPLE_LINK_AFTER_WRONG:
+        n, ex = content.worked_example_for(q)
+        st.button(f"Review Example {n}: {ex['title']}", key=f"example_{qid}", icon=":material/school:",
+                  on_click=state.open_example, args=(n, i))
     if prog and "sigfig" in prog["results"].values():
         if st.button("Significant figure rules quick guide", key=f"sfguide_{qid}", icon=":material/menu_book:"):
             _sigfig_guide()
@@ -139,8 +162,8 @@ def render():
     st.markdown(
         "**Instructions: Fill each :yellow-background[yellow] box to complete the solution, then press Check (or Enter).**"
     )
-    st.badge("Answers within about 0.5% are accepted, with the correct number of significant figures.", icon=":material/note_alt:")
-    st.badge("Scientific notation works: 5.66e24 or 5.66 x 10^24.", icon=":material/calculate:", color="orange")
+    st.badge("Answers within about 0.5% are accepted. The final answer needs the correct number of significant figures.", icon=":material/note_alt:")
+    st.badge("Scientific notation works: 8.69e24 or 8.69 x 10^24.", icon=":material/calculate:", color="orange")
     st.markdown(WIDE_CSS, unsafe_allow_html=True)
     questions = content.questions_for_tier("fill_in")
     done = state.n_correct([q["id"] for q in questions])
@@ -148,7 +171,9 @@ def render():
     _remedial_prompt(sum(bool((state.get(q["id"]) or {}).get("sf_flagged")) for q in questions), len(questions))
     # All tabs stay mounted, so typed answers are kept when moving between questions.
     # Labels are static on purpose: changing a tab label makes Streamlit jump back to the first tab.
-    tabs = st.tabs([f"Question {i}" for i in range(1, len(questions) + 1)])
+    focus = st.session_state.get("guided_focus")  # set when returning from a worked example
+    opts = {"default": f"Question {focus}"} if focus and _TABS_HAVE_DEFAULT else {}
+    tabs = st.tabs([f"Question {i}" for i in range(1, len(questions) + 1)], **opts)
     for i, (tab, q) in enumerate(zip(tabs, questions), start=1):
         with tab:
             _question(i, q)

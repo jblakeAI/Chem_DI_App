@@ -362,7 +362,7 @@ Calculate molecules of H2O.
 
 **5. Question:** Calculate the number of formula units in 6.8 g of NaCl. **Answer: 7.0 x 10^22**
 
-6\. **Question:** What is the number of atoms of oxygen (O) in 75.00 g glycerol (C3H8O3)? **Answer: 1.471 x 10^24 atoms**
+**6. **Question:** What is the number of atoms of oxygen (O) in 75.00 g glycerol (C3H8O3)? **Answer: 1.471 x 10^24 atoms**
 
 
 

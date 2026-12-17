@@ -101,7 +101,7 @@ function update(a){
     n.classList.remove("correct","incorrect","unreadable","sigfig");n.title="";
     if(res&&res[b]){
       const nt=(a.notes||{})[b];
-      if(n.value===ck[b]){n.classList.add(res[b]);if(nt)n.title=`Too ${nt.direction==="few"?"few":"many"} significant figures (you gave ${nt.given})`}
+      if(n.value===ck[b]){n.classList.add(res[b]);if(nt)n.title=`${nt.final?"Final answer":"Earlier step"}: too ${nt.direction==="few"?"few":"many"} significant figures (you gave ${nt.given})`}
       if(res[b]==="correct")ok++;else if(res[b]==="incorrect")bad++;else if(res[b]==="sigfig")sf++;else unr++;
     }
   });
@@ -109,10 +109,10 @@ function update(a){
   if(res){
     if(ok===tot)m=`<div class="ok">All blanks correct.</div>`;
     else{
-      if(sf){const v=Object.values(a.notes||{}),few=v.filter(x=>x.direction==="few").length,many=v.length-few,
-        d=[few?`${few} with too few`:"",many?`${many} with too many`:""].filter(Boolean).join(", ");
-        m+=`<div class="warn"><b>Orange:</b> answer mathematically correct but wrong number of significant figures${d?` (${d})`:""}. Hover over an orange box for details.</div>`}
-      if(unr)m+=`<div class="note">Grey = empty or not a number. Examples: 0.645, 5.66e24, 5.66 x 10^24.</div>`;
+      if(sf){const v=Object.values(a.notes||{}),fin=v.filter(x=>x.final),mid=v.filter(x=>!x.final);
+        if(fin.length)m+=`<div class="warn"><b>Final answer:</b> The calculation is correct, but the final answer has an incorrect number of significant figures (${fin[0].direction==="few"?"too few":"too many"}). Hover over an orange box for details.</div>`;
+        if(mid.length)m+=`<div class="warn"><b>Calculation step:</b> The answer is mathematically correct, but this value has too few significant figures. Rounding too early in multistep calculations changes the final answer. Hover over an orange box for details.</div>`}
+      if(unr)m+=`<div class="note"> No answer given or invalid characters used. Please provide a valid answer to move forward.</div>`;
       if(bad)m+=`<div class="bad">${ok} of ${tot} blanks correct. Check the red boxes and try again.</div>`;
     }
   }

@@ -213,7 +213,7 @@
     },
     "target_unit": "g"
    },
-   "_author_check": "Script key lists 4 answers for 5 blanks. I used 56.11 for both b3 and b4. Confirm. sig_figs for K set to 4 (script shows 39.10); atomic_masses.json has 39.1."
+   "_author_check": ""
   },
   {
    "id": "fill-05",
@@ -276,7 +276,7 @@
     "particle": "atoms_of_element",
     "element": "Cs"
    },
-   "_author_check": "Script key lists 4 answers for 5 blanks (9.41 fills b3 and b4). Using rounded 9.41 gives 5.67e24; tolerance covers it."
+   "_author_check": "."
   },
   {
    "id": "fill-06",
@@ -347,8 +347,8 @@
     },
     "particle": "formula_units"
    },
-   "_author_check": "Script key lists 4 answers for 6 blanks (18.02 and 0.6827 each fill two). Script labels the last unit 'atoms H2O'; I used 'molecules'."
-  },
+   "_author_check": ""
+   },
   {
    "id": "easy-01",
    "tier": "easy",
@@ -685,7 +685,7 @@
     "particle": "atoms_of_element",
     "element": "O"
    },
-   "_author_check": "Script key shows unit 'g' for this answer; atoms is correct."
+   "_author_check": "."
   },
   {
    "id": "hard-01",

@@ -45,9 +45,15 @@ def test_guided_significant_figures():
     qs = {q["id"]: q for q in content.questions_for_tier("fill_in")}
     # right value, wrong sig figs -> 'sigfig' (orange), with a too-few / too-many note
     res, notes = grade_detail(qs["fill-01"], {"b1": "3", "b2": "6", "b3": "187.6"})
-    assert res["b3"] == "sigfig" and notes["b3"] == {"given": 4, "direction": "few"}
+    assert res["b3"] == "sigfig" and notes["b3"] == {"given": 4, "direction": "few", "final": True}
     res, notes = grade_detail(qs["fill-02"], {"b1": "69.72", "b2": "0.6450"})
-    assert res["b2"] == "sigfig" and notes["b2"] == {"given": 4, "direction": "many"}
+    assert res["b2"] == "sigfig" and notes["b2"] == {"given": 4, "direction": "many", "final": True}
+    # earlier steps: too FEW sig figs is flagged, extra digits are fine
+    res, notes = grade_detail(qs["fill-02"], {"b1": "69.7", "b2": "0.645"})
+    assert res["b1"] == "sigfig" and notes["b1"] == {"given": 3, "direction": "few", "final": False}
+    assert grade(qs["fill-02"], {"b1": "69.720"})["b1"] == "correct"
+    assert grade(qs["fill-05"], {"b3": "9.4100"})["b3"] == "correct"
+    assert grade(qs["fill-05"], {"b3": "9.4"})["b3"] == "sigfig"
     assert grade(qs["fill-04"], {"b1": "39.1"})["b1"] == "sigfig"        # 4 sf required (39.10)
     assert grade(qs["fill-05"], {"b5": "5.660e24"})["b5"] == "sigfig"
     assert grade(qs["fill-05"], {"b5": "5.7e24"})["b5"] == "incorrect"   # off by more than 0.5%: red, not orange
@@ -60,6 +66,8 @@ def test_guided_significant_figures():
 
 def test_remedial_prompt_threshold():
     """Orange flags on 4 questions: no remedial prompt; on 5: prompt with a (disabled) placeholder button."""
+    from chemdi.stage_guided import REMEDIAL_THRESHOLD as T
+
     def run(n):
         at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
         at.session_state["progress"] = {
@@ -69,9 +77,48 @@ def test_remedial_prompt_threshold():
         at.sidebar.radio[0].set_value("3. Guided practice").run()
         assert not at.exception, at.exception
         return at
-    assert not any("review module" in w.value for w in run(4).warning)
-    at = run(5)
-    assert any("5 of 6" in w.value for w in at.warning)
+    assert not any("review module" in w.value for w in run(T).warning)
+    at = run(T + 1)
+    assert any(f"{T + 1} of 6" in w.value for w in at.warning)
+
+
+def test_guided_attempts_answers_and_example_link():
+    """Empty and repeat checks are not wrong attempts; link after 1st wrong, answers after 2nd."""
+    import json
+    at = fresh("3. Guided practice")
+
+    def check(values, nonce):
+        at.session_state["guided_fill-02"] = {"nonce": nonce, "values": values}
+        at.run()
+        assert not at.exception, at.exception
+        comp = [e for e in at.main if type(e).__name__ == "UnknownElement"][1]
+        return at.session_state["progress"]["fill-02"], json.loads(comp.proto.json_args)["answers"]
+    links = lambda: [b.label for b in at.button if (b.key or "").startswith("example_")]
+
+    p, ans = check({"b1": "", "b2": ""}, 1)
+    assert p["wrong_attempts"] == 0 and ans is None and not links()
+    p, ans = check({"b1": "69.72", "b2": "0.5"}, 2)
+    assert p["wrong_attempts"] == 1 and ans is None
+    assert links() == ["Review Example 2: Converting the mass of an element to moles"]
+    p, ans = check({"b1": "69.72", "b2": "0.5"}, 3)           # same answers again
+    assert p["wrong_attempts"] == 1 and ans is None
+    p, ans = check({"b1": "69.72", "b2": "0.6450"}, 4)        # orange counts as a wrong attempt
+    assert p["wrong_attempts"] == 2 and ans == {"b1": "69.72", "b2": "0.645"}
+    p, ans = check({"b1": "69.72", "b2": "0.645"}, 5)         # correct: nothing offered
+    assert p["correct"] and ans is None and not links()
+
+
+def test_example_link_navigation():
+    at = fresh("3. Guided practice")
+    at.session_state["progress"]["fill-05"] = {"attempts": 1, "correct": False, "results": {}, "checked": {},
+                                               "nonce": 1, "wrong_attempts": 1}
+    at.run()
+    next(b for b in at.button if b.key == "example_fill-05").click().run()
+    assert not at.exception, at.exception
+    assert at.session_state["stage"] == "2. Worked examples" and at.session_state["example_focus"] == 4
+    assert any("Back to guided Question 5" in b.label for b in at.button)
+    next(b for b in at.button if "Back to guided" in b.label).click().run()
+    assert at.session_state["stage"] == "3. Guided practice" and not at.exception
 
 
 def test_independent_flow_and_reveal():
