@@ -61,7 +61,7 @@
    },
    "steps": [
     {
-     "title": "Step 2",
+     "title": "Step 1",
      "template": "45.0 g × (1 mol / {b1} g) = {b2} mol"
     }
    ],
@@ -102,7 +102,7 @@
    },
    "steps": [
     {
-     "title": "Step 1: molar mass of H3PO4",
+     "title": "Step 1: Calculated the molar mass of H3PO4",
      "template": "Molar mass of P = {b1} g/mol"
     },
     {
@@ -112,7 +112,7 @@
      "template": "= (3 × 1.008 g/mol) + (1 × {b2} g/mol) + (4 × 16.00 g/mol) = {b3} g/mol"
     },
     {
-     "title": "Step 2: grams to moles",
+     "title": "Step 2: Convert grams to moles",
      "template": "0.1488 g H3PO4 × (1 mol H3PO4 / {b4} g) = {b5} mol"
     }
    ],
@@ -167,14 +167,14 @@
    },
    "steps": [
     {
-     "title": "Step 1: molar mass of KOH",
+     "title": "Step 1: Calculate the molar mass of KOH",
      "template": "Molar mass of K = {b1} g/mol"
     },
     {
      "template": "Molar mass of KOH = molar mass of K + molar mass of O + molar mass of H = {b2} g/mol + 16.00 g/mol + 1.008 g/mol = {b3} g/mol"
     },
     {
-     "title": "Step 2: moles to grams",
+     "title": "Step 2: Convert moles to grams",
      "template": "0.0146 mol KOH × ({b4} g / 1 mol) = {b5} g"
     }
    ],
@@ -229,14 +229,14 @@
    "given_constants": {},
    "steps": [
     {
-     "title": "Step 1: moles of cesium",
+     "title": "Step 1: Calculate moles of cesium",
      "template": "Molar mass of Cs = {b1} g/mol"
     },
     {
      "template": "(1 mol Cs / {b2} g) × (1000 g / 1 kg) × 1.25 kg = {b3} mol Cs"
     },
     {
-     "title": "Step 2: atoms of cesium",
+     "title": "Step 2: Calculate atoms of cesium",
      "template": "{b4} mol Cs × (6.022 × 10^23 atoms Cs / 1 mol) = {b5} atoms Cs"
     }
    ],
@@ -295,15 +295,15 @@
    },
    "steps": [
     {
-     "title": "Step 1: molar mass of H2O",
+     "title": "Step 1: Calculate molar mass of H2O",
      "template": "Molar mass of H2O = (2 × molar mass of H) + molar mass of O = {b1} g/mol + 16.00 g/mol = {b2} g/mol"
     },
     {
-     "title": "Step 2: moles of water",
+     "title": "Step 2: Calculate moles of water",
      "template": "(1 mol H2O / {b3} g) × 12.3 g = {b4} mol H2O"
     },
     {
-     "title": "Step 3: molecules of water",
+     "title": "Step 3: Calculate molecules of water",
      "template": "{b5} mol H2O × (6.022 × 10^23 molecules H2O / 1 mol H2O) = {b6} molecules H2O"
     }
    ],

@@ -108,6 +108,16 @@ def test_guided_attempts_answers_and_example_link():
     assert p["correct"] and ans is None and not links()
 
 
+def tab_container(at):
+    """The main page's tab container proto (its default_tab_index is the tab the browser opens on)."""
+    for blk in at.main.children.values():
+        try:
+            if blk.proto.WhichOneof("type") == "tab_container":
+                return blk.proto
+        except (AttributeError, ValueError):
+            pass
+
+
 def test_example_link_navigation():
     at = fresh("3. Guided practice")
     at.session_state["progress"]["fill-05"] = {"attempts": 1, "correct": False, "results": {}, "checked": {},
@@ -117,8 +127,14 @@ def test_example_link_navigation():
     assert not at.exception, at.exception
     assert at.session_state["stage"] == "2. Worked examples" and at.session_state["example_focus"] == 4
     assert any("Back to guided Question 5" in b.label for b in at.button)
-    next(b for b in at.button if "Back to guided" in b.label).click().run()
-    assert at.session_state["stage"] == "3. Guided practice" and not at.exception
+    assert not any("Continue to guided practice" in b.label for b in at.button)  # bottom button also returns to Q5
+    for key in ("back_to_guided_top", "back_to_guided_bottom"):                  # either button returns to Question 5
+        at.session_state["stage"] = "2. Worked examples"
+        at.run()
+        next(b for b in at.button if b.key == key).click().run()
+        assert at.session_state["stage"] == "3. Guided practice" and not at.exception, key
+        tabs = tab_container(at)
+        assert tabs.tab_container.default_tab_index == 4, key
 
 
 def test_independent_flow_and_reveal():

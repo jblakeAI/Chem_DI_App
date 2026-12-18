@@ -14,7 +14,8 @@ def render():
     st.caption("Model: follow each example from the problem to the answer.")
     back = st.session_state.get("guided_focus")
     if back:
-        st.button(f"Back to guided Question {back}", icon=":material/arrow_back:", on_click=state.back_to_guided)
+        st.button(f"Back to guided Question {back}", key="back_to_guided_top", icon=":material/arrow_back:",
+                  on_click=state.back_to_guided)
 
     examples = content.load_lesson()["worked_examples"]
     focus = st.session_state.get("example_focus")  # set when a guided question links here
@@ -34,4 +35,8 @@ def render():
                 st.markdown(text)
 
     st.divider()
-    state.continue_button("Continue to guided practice", state.STAGES[2])
+    if back:  # arrived from a guided question: the bottom button returns to it too, not to Question 1
+        st.button(f"Back to guided Question {back}", key="back_to_guided_bottom", type="primary",
+                  icon=":material/arrow_back:", on_click=state.back_to_guided)
+    else:
+        state.continue_button("Continue to guided practice", state.STAGES[2])
